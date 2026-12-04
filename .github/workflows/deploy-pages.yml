@@ -1,0 +1,35 @@
+name: Deploy UDDA to Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/configure-pages@v5
+      - name: Verify and extract public build
+        run: |
+          echo 'af662eb989318869eb6fee6817bb276a3213c25146dc9181909d4fa2714b813a  udda-public-assets.zip' | sha256sum -c -
+          unzip -q udda-public-assets.zip -d site
+          test -s site/index.html
+          test -s site/sw.js
+          test -s site/manifest.webmanifest
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
