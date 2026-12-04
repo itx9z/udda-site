@@ -28,6 +28,35 @@ jobs:
           test -s site/index.html
           test -s site/sw.js
           test -s site/manifest.webmanifest
+      - name: Add project link preview
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          page = Path('site/index.html')
+          html = page.read_text(encoding='utf-8')
+          head, separator, body = html.partition('</head>')
+          assert separator, "Missing head in index.html"
+          head = re.sub(r'<meta\s+(?:property|name)=["\x27](?:og:|twitter:)[^"\x27]+["\x27][^>]*>\s*', '', head, flags=re.I)
+          card = '''
+          <meta property="og:type" content="website">
+          <meta property="og:locale" content="ar_SA">
+          <meta property="og:url" content="https://udda.it9.qd.je/">
+          <meta property="og:title" content="عُدّة | UDDA">
+          <meta property="og:description" content="أدوات PDF والصور والنصوص داخل المتصفح.">
+          <meta property="og:image" content="https://it9.qd.je/preview-udda.jpg">
+          <meta property="og:image:type" content="image/jpeg">
+          <meta property="og:image:width" content="1200">
+          <meta property="og:image:height" content="630">
+          <meta property="og:image:alt" content="عُدّة | UDDA">
+          <meta name="twitter:card" content="summary_large_image">
+          <meta name="twitter:title" content="عُدّة | UDDA">
+          <meta name="twitter:description" content="أدوات PDF والصور والنصوص داخل المتصفح.">
+          <meta name="twitter:image" content="https://it9.qd.je/preview-udda.jpg">
+          <meta name="twitter:image:alt" content="عُدّة | UDDA">
+          '''
+          page.write_text(head.rstrip() + card + separator + body, encoding='utf-8')
+          PY
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
